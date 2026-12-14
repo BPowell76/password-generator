@@ -2,12 +2,12 @@
 #include <random>
 #include <vector>
 #include <QApplication>
+#include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QClipboard>
 #include <QSlider>
-#include <QVBoxLayout>
 #include <QWidget>
 
 //! Minimum password length to generate
@@ -116,13 +116,16 @@ int main(int argc, char* argv[]) {
 
     auto* textOutput = new QLineEdit();
     textOutput->setReadOnly(true);
-    textOutput->setFixedWidth(500);
+    textOutput->setMinimumWidth(500);
 
     auto* genPasswordButton = new QPushButton();
     genPasswordButton->setText(QString("Generate Password"));
 
     auto* copyPasswordButton = new QPushButton();
     copyPasswordButton->setText(QString("Copy to Clipboard"));
+
+    auto* resetApplicationButton = new QPushButton();
+    resetApplicationButton->setText(QString("Reset"));
 
     QObject::connect(genPasswordButton, &QPushButton::clicked, [lengthSlider, textOutput] {
         textOutput->setText(QString::fromStdString(generate_password(lengthSlider->value())));
@@ -137,16 +140,20 @@ int main(int argc, char* argv[]) {
         }
     });
 
-    auto* layout = new QVBoxLayout(&win);
-    layout->addWidget(sliderLabel);
-    layout->addWidget(lengthSlider);
-    layout->addSpacing(10);
-    layout->addWidget(label);
-    layout->addWidget(textOutput);
-    layout->addSpacing(5);
-    layout->addWidget(genPasswordButton);
-    layout->addSpacing(5);
-    layout->addWidget(copyPasswordButton);
+    QObject::connect(resetApplicationButton, &QPushButton::clicked, [lengthSlider, textOutput, sliderLabel] {
+        lengthSlider->setValue(DEFAULT_PASSWORD_LENGTH);
+        sliderLabel->setText(QString("Length: %1").arg(DEFAULT_PASSWORD_LENGTH));
+        textOutput->setText(QString(""));
+    });
+
+    QGridLayout *layout = new QGridLayout(&win); // NOLINT(*-use-auto)
+    layout->addWidget(sliderLabel, 0, 0);
+    layout->addWidget(lengthSlider, 0, 1, 1, 3);
+    layout->addWidget(label, 1, 0);
+    layout->addWidget(textOutput, 2, 0, 1, 3);
+    layout->addWidget(genPasswordButton, 3, 0);
+    layout->addWidget(copyPasswordButton, 3, 1);
+    layout->addWidget(resetApplicationButton, 3, 2);
 
     win.show();
 
