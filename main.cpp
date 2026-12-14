@@ -5,6 +5,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QClipboard>
 #include <QSlider>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -120,18 +121,29 @@ int main(int argc, char* argv[]) {
     auto* genPasswordButton = new QPushButton();
     genPasswordButton->setText(QString("Generate Password"));
 
+    auto* copyPasswordButton = new QPushButton();
+    copyPasswordButton->setText(QString("Copy to Clipboard"));
+
     QObject::connect(genPasswordButton, &QPushButton::clicked, [lengthSlider, textOutput] {
         textOutput->setText(QString::fromStdString(generate_password(lengthSlider->value())));
+    });
+
+    QClipboard *clipboard = QGuiApplication::clipboard();
+
+    QObject::connect(copyPasswordButton, &QPushButton::clicked, [clipboard, textOutput] {
+        clipboard->setText(textOutput->text());
     });
 
     auto* layout = new QVBoxLayout(&win);
     layout->addWidget(sliderLabel);
     layout->addWidget(lengthSlider);
-    layout->addSpacing(20);
+    layout->addSpacing(10);
     layout->addWidget(label);
     layout->addWidget(textOutput);
-    layout->addSpacing(20);
+    layout->addSpacing(5);
     layout->addWidget(genPasswordButton);
+    layout->addSpacing(5);
+    layout->addWidget(copyPasswordButton);
 
     win.show();
 
