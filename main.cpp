@@ -13,7 +13,10 @@
 constexpr unsigned int MIN_PASSWORD_LENGTH = 8;
 
 //! Maximum password length to generate
-constexpr unsigned int MAX_PASSWORD_LENGTH = 32;
+constexpr unsigned int MAX_PASSWORD_LENGTH = 64;
+
+//! Default password length to generate
+constexpr unsigned int DEFAULT_PASSWORD_LENGTH = 32;
 
 //! Number of times a character can appear in the password string
 constexpr unsigned int CHARACTER_REPEAT_LIMIT = 3;
@@ -97,11 +100,11 @@ int main(int argc, char* argv[]) {
     win.setWindowTitle("Password Generator");
 
     auto* sliderLabel = new QLabel();
-    sliderLabel->setText(QString::fromStdString("Length: 32"));
+    sliderLabel->setText(QString("Length: %1").arg(DEFAULT_PASSWORD_LENGTH));
 
     auto* lengthSlider = new QSlider(Qt::Horizontal);
     lengthSlider->setRange(MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH);
-    lengthSlider->setValue(32);
+    lengthSlider->setValue(DEFAULT_PASSWORD_LENGTH);
 
     QObject::connect(lengthSlider, &QSlider::valueChanged, [sliderLabel](int value) {
         sliderLabel->setText(QString("Length: %1").arg(value));
@@ -112,7 +115,7 @@ int main(int argc, char* argv[]) {
 
     auto* textOutput = new QLineEdit();
     textOutput->setReadOnly(true);
-    textOutput->setFixedWidth(300);
+    textOutput->setFixedWidth(500);
 
     auto* genPasswordButton = new QPushButton();
     genPasswordButton->setText(QString("Generate Password"));
