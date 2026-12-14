@@ -131,7 +131,10 @@ int main(int argc, char* argv[]) {
     QClipboard *clipboard = QGuiApplication::clipboard();
 
     QObject::connect(copyPasswordButton, &QPushButton::clicked, [clipboard, textOutput] {
-        clipboard->setText(textOutput->text());
+        // Only copy to clipboard if generated password text is not empty
+        if (!textOutput->text().isEmpty()) {
+            clipboard->setText(textOutput->text());
+        }
     });
 
     auto* layout = new QVBoxLayout(&win);
